@@ -1,815 +1,532 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kumon-Style Math Worksheet Generator (US Letter Printable)</title>
-    <!-- Tailwind CSS for Control Panel UI -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Nunito & Inter for clean educational typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-    
-    <style>
-        /* Base Typography */
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #e5e7eb;
-            color: #111827;
-            margin: 0;
-            padding: 0;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step-by-Step Math Worksheet Generator</title>
+  <style>
+    :root {
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --bg: #f1f5f9;
+    }
 
-        /* Worksheet Specific Typography (Clean, legible digits) */
-        .worksheet-font {
-            font-family: 'Century Gothic', 'Nunito', 'Arial', sans-serif;
-        }
+    * {
+      box-sizing: border-box;
+    }
 
-        /* US Letter Page Dimensions on Screen */
-        .sheet {
-            width: 8.5in;
-            height: 11in;
-            background: #ffffff;
-            margin: 24px auto;
-            padding: 0.5in 0.6in;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-            overflow: hidden;
-        }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
 
-        /* Kumon Classic Header Box */
-        .kumon-header {
-            border: 2px solid #000000;
-            border-radius: 6px;
-            padding: 10px 14px;
-            margin-bottom: 18px;
-        }
+    .toolbar {
+      max-width: 1120px;
+      margin: 20px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
 
-        .kumon-header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1.5px solid #000000;
-            padding-bottom: 8px;
-            margin-bottom: 8px;
-        }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
-        .kumon-header-bottom {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 14px;
-            font-weight: 700;
-        }
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
 
-        .level-badge {
-            background-color: #000000;
-            color: #ffffff;
-            padding: 3px 12px;
-            border-radius: 4px;
-            font-weight: 800;
-            font-size: 15px;
-            letter-spacing: 0.5px;
-        }
+    .field select,
+    .field input {
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+    }
 
-        /* Horizontal Layout (2 Columns x 10 Rows = 20 Questions) */
-        .grid-horizontal {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            column-gap: 48px;
-            row-gap: 14px;
-            flex-grow: 1;
-            align-content: space-between;
-            padding: 6px 8px;
-        /* Horizontal Layout (Dynamic rows: 5, 7, or 10 rows x 2 columns) */
-        .grid-horizontal {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            column-gap: 48px;
-            flex-grow: 1;
-            align-content: space-between;
-            padding: 8px 12px;
-        }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      grid-column: 1 / -1;
+      padding-top: 6px;
+      border-top: 1px solid #e2e8f0;
+    }
 
-        .grid-horizontal.density-10 {
-            row-gap: 28px;
-        }
-        .grid-horizontal.density-10 .q-horiz {
-            font-size: 28px;
-            padding: 10px 0;
-        }
-        .grid-horizontal.density-10 .q-num {
-            width: 40px;
-            font-size: 15px;
-        }
-        .grid-horizontal.density-10 .ans-box {
-            width: 72px;
-            height: 44px;
-            border-width: 2px;
-        }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
-        .grid-horizontal.density-14 {
-            row-gap: 20px;
-        }
-        .grid-horizontal.density-14 .q-horiz {
-            font-size: 24px;
-            padding: 6px 0;
-        }
-        .grid-horizontal.density-14 .q-num {
-            width: 36px;
-            font-size: 14px;
-        }
-        .grid-horizontal.density-14 .ans-box {
-            width: 64px;
-            height: 38px;
-            border-width: 1.75px;
-        }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
 
-        .grid-horizontal.density-20 {
-            row-gap: 14px;
-        }
-        .grid-horizontal.density-20 .q-horiz {
-            font-size: 21px;
-            padding: 4px 0;
-        }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
 
-        .q-horiz {
-            display: flex;
-            align-items: center;
-            font-size: 21px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            padding: 4px 0;
-        }
+    .btn-print {
+      background: #1d4ed8;
+      color: #fff;
+    }
 
-        .q-num {
-            display: inline-block;
-            width: 34px;
-            font-size: 13px;
-            font-weight: 600;
-            color: #4b5563;
-        }
+    .pages-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding-bottom: 40px;
+    }
 
-        .q-expr {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-        }
+    /* US Letter: 8.5in x 11in */
+    .page {
+      width: 8.5in;
+      min-height: 11in;
+      background: #ffffff;
+      padding: 0.5in 0.55in;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+    }
 
-        .ans-box {
-            display: inline-block;
-            width: 58px;
-            height: 32px;
-            border: 1.5px solid #000000;
-            border-radius: 5px;
-            margin-left: 8px;
-        }
+    .page:last-child {
+      page-break-after: auto;
+    }
 
-        /* Worksheet Footer */
-        .kumon-footer {
-            border-top: 1px solid #9ca3af;
-            padding-top: 8px;
-            margin-top: 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 11px;
-            color: #4b5563;
-            font-weight: 600;
-        }
+    .header-box {
+      border: 2px solid #334155;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
 
-        /* Answer Key Styling (4 Mini-Grids per Page) */
-        .ak-page-header {
-            border-bottom: 2px solid #000000;
-            padding-bottom: 8px;
-            margin-bottom: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
 
-        .ak-grid-container {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            grid-template-rows: 1fr 1fr;
-            gap: 18px;
-            flex-grow: 1;
-        }
+    .level-badge {
+      background: #1e293b;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+    }
 
-        .ak-card {
-            border: 1.5px solid #000000;
-            border-radius: 6px;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-        }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: #334155;
+    }
 
-        .ak-card-title {
-            font-weight: 800;
-            font-size: 14px;
-            background: #f3f4f6;
-            padding: 4px 8px;
-            border-bottom: 1px solid #000000;
-            margin: -12px -12px 10px -12px;
-            border-radius: 4px 4px 0 0;
-            display: flex;
-            justify-content: space-between;
-        }
+    .instruction {
+      font-size: 13px;
+      color: #475569;
+      margin: 0 0 12px 0;
+      font-weight: 600;
+    }
 
-        .ak-items {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4px 12px;
-            font-size: 12.5px;
-            font-weight: 600;
-        }
+    .problems-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 28px;
+      flex: 1;
+      align-content: start;
+    }
 
-        .ak-ans-highlight {
-            color: #dc2626;
-            font-weight: 800;
-        }
+    .problems-grid.layout-vertical {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px 16px;
+    }
 
-        /* Responsive Preview Scaling for Small Screens */
-        @media screen and (max-width: 860px) {
-            .preview-wrapper {
-                overflow-x: auto;
-                padding: 0 12px;
-            }
-            .sheet {
-                margin: 16px auto;
-            }
-        }
+    .problem-h {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px dashed #cbd5e1;
+      padding: 8px 4px;
+      font-size: 20px;
+      font-weight: 600;
+    }
 
-        /* PRINT MEDIA QUERY - Crucial for US Letter PDF Export */
-        @media print {
-            @page {
-                size: letter portrait;
-                margin: 0;
-            }
+    .problems-grid.compact .problem-h {
+      padding: 5px 4px;
+      font-size: 18px;
+    }
 
-            body {
-                background: #ffffff !important;
-                margin: 0 !important;
-                padding: 0 !important;
-            }
+    .q-num {
+      font-size: 12px;
+      color: var(--muted);
+      width: 24px;
+      display: inline-block;
+    }
 
-            .no-print {
-                display: none !important;
-            }
+    .ans-box {
+      display: inline-block;
+      width: 48px;
+      height: 32px;
+      border: 1.5px solid #475569;
+      border-radius: 4px;
+      text-align: center;
+      line-height: 30px;
+      font-size: 17px;
+      color: #dc2626;
+      font-weight: 700;
+      margin-left: 6px;
+    }
 
-            .preview-wrapper {
-                padding: 0 !important;
-                margin: 0 !important;
-                overflow: visible !important;
-            }
+    .ans-box:empty {
+      color: transparent;
+    }
 
-            .sheet {
-                width: 8.5in !important;
-                height: 11in !important;
-                margin: 0 !important;
-                padding: 0.5in 0.6in !important;
-                box-shadow: none !important;
-                page-break-after: always;
-                break-after: page;
-            }
+    .problem-v {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: right;
+      font-size: 20px;
+      font-weight: 600;
+      position: relative;
+    }
 
-            .sheet:last-child {
-                page-break-after: auto;
-                break-after: auto;
-            }
+    .problem-v .q-num {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      text-align: left;
+    }
 
-            /* Ensure crisp black printing */
-            * {
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-        }
-    </style>
+    .v-line {
+      border-bottom: 2px solid #1e293b;
+      margin: 4px 0 6px 0;
+    }
+
+    .v-ans {
+      min-height: 26px;
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    .footer {
+      border-top: 1px solid #cbd5e1;
+      padding-top: 8px;
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+      .toolbar {
+        display: none;
+      }
+      .pages-wrap {
+        gap: 0;
+        padding-bottom: 0;
+      }
+      .page {
+        box-shadow: none;
+        margin: 0;
+        width: 8.5in;
+        min-height: 11in;
+      }
+    }
+  </style>
 </head>
 <body>
-
-    <!-- CONTROL PANEL (Hidden when printing) -->
-    <header class="no-print bg-slate-900 text-white shadow-lg sticky top-0 z-50 border-b border-slate-700">
-        <div class="max-w-7xl mx-auto px-4 py-4">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-slate-700">
-                <div>
-                    <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
-                        <span class="bg-emerald-500 text-slate-950 px-2 py-0.5 rounded text-sm font-extrabold">TPT / ETSY</span>
-                        Kumon-Style Math Generator (Within 10)
-                    </h1>
-                    <p class="text-xs text-slate-400 mt-0.5">สร้างใบงานบวก-ลบไม่เกิน 10 (อนุบาล–ป.1) • ขนาด US Letter (8.5" × 11") พร้อมหน้าเฉลย</p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <button id="btnGenerate" class="bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold px-4 py-2.5 rounded-lg text-sm transition flex items-center gap-2 shadow cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                        สุ่มโจทย์ใหม่ (Shuffle)
-                    </button>
-                    <button id="btnPrint" class="bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-lg text-sm transition flex items-center gap-2 shadow cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                        บันทึกเป็น PDF (Print)
-                    </button>
-                </div>
-            </div>
-
-            <!-- Settings Grid -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-4 text-sm">
-                <!-- Topic Selector (Incremental Difficulty Up to 10) -->
-                <div class="lg:col-span-2">
-                    <label for="topicSelect" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">ระดับความยาก (Topic / Level)</label>
-                    <select id="topicSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-indigo-400">
-                        <optgroup label="การบวกไม่เกิน 10 (Addition Within 10)">
-                            <option value="A1">Level A1: บวก +1 (Addition +1, Sums ≤ 10)</option>
-                            <option value="A2">Level A2: บวก +2 (Addition +2, Sums ≤ 10)</option>
-                            <option value="A3">Level A3: บวก +3 (Addition +3, Sums ≤ 10)</option>
-                            <option value="A4">Level A4: บวกผลลัพธ์ไม่เกิน 5 (Sums ≤ 5)</option>
-                            <option value="A5">Level A5: บวกคละไม่เกิน 10 (Mixed Sums ≤ 10)</option>
-                        </optgroup>
-                        <optgroup label="การลบไม่เกิน 10 (Subtraction Within 10)">
-                            <option value="B1">Level B1: ลบ -1 (Subtraction -1, Within 10)</option>
-                            <option value="B2">Level B2: ลบ -2 (Subtraction -2, Within 10)</option>
-                            <option value="B3">Level B3: ลบตัวตั้งไม่เกิน 5 (Within 5)</option>
-                            <option value="B4">Level B4: ลบคละไม่เกิน 10 (Mixed Within 10)</option>
-                        </optgroup>
-                        <optgroup label="ทบทวนรวม (Mixed Review)">
-                            <option value="C1">Level C1: บวกและลบคละกันไม่เกิน 10 (Mixed + / −)</option>
-                        </optgroup>
-                    </select>
-                </div>
-
-                <!-- Question Count & Density -->
-                <div>
-                    <label for="countSelect" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">จำนวนข้อต่อหน้า (Questions)</label>
-                    <select id="countSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-indigo-400">
-                        <option value="10">10 ข้อ/หน้า (อนุบาล - ตัวใหญ่)</option>
-                        <option value="14">14 ข้อ/หน้า (อนุบาล–ป.1 - กลาง)</option>
-                        <option value="20" selected>20 ข้อ/หน้า (มาตรฐานคุมอง)</option>
-                    </select>
-                </div>
-
-                <!-- Number of Pages -->
-                <div>
-                    <label for="pageCountSelect" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">จำนวนหน้า (Pages)</label>
-                    <select id="pageCountSelect" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-indigo-400">
-                        <option value="1">1 หน้า (Page)</option>
-                        <option value="2">2 หน้า (Pages)</option>
-                        <option value="3">3 หน้า (Pages)</option>
-                        <option value="4" selected>4 หน้า (Pages)</option>
-                        <option value="5">5 หน้า (Pages)</option>
-                        <option value="6">6 หน้า (Pages)</option>
-                        <option value="8">8 หน้า (Pages)</option>
-                        <option value="10">10 หน้า (Pages)</option>
-                    </select>
-                </div>
-
-                <!-- Level / Set Label -->
-                <div>
-                    <label for="levelInput" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">ป้ายรหัสชุด (Level Badge)</label>
-                    <input type="text" id="levelInput" value="Level A1" placeholder="e.g., Level A1" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-indigo-400">
-                </div>
-
-                <!-- Answer Key Toggle -->
-                <div class="flex flex-col justify-between">
-                    <span class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">หน้าเฉลย (Answer Key)</span>
-                    <label class="inline-flex items-center cursor-pointer bg-slate-800 border border-slate-600 rounded-lg px-3 py-2">
-                        <input type="checkbox" id="answerKeyToggle" checked class="sr-only peer">
-                        <div class="relative w-9 h-5 bg-slate-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
-                        <span class="ms-2.5 text-xs font-medium text-slate-200">แนบเฉลยท้ายเล่ม</span>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Title & Footer Customization Row -->
-            <div class="mt-3 pt-2.5 border-t border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                <div class="flex items-center gap-2">
-                    <label for="titleInput" class="font-semibold text-slate-300 uppercase tracking-wider whitespace-nowrap">หัวข้อใบงาน (Title):</label>
-                    <input type="text" id="titleInput" value="Addition +1 (Sums up to 10)" class="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-400">
-                </div>
-                <div class="flex items-center gap-2">
-                    <label for="footerInput" class="font-semibold text-slate-300 uppercase tracking-wider whitespace-nowrap">เครดิตท้ายหน้า (Footer):</label>
-                    <input type="text" id="footerInput" value="© Learn @ Home | For Personal & Classroom Use Only" class="w-full bg-slate-800 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-400">
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Helper Banner (Hidden when printing) -->
-    <div class="no-print max-w-4xl mx-auto mt-4 px-4">
-        <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-4 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span><strong>คำแนะนำการบันทึก PDF:</strong> ตั้งค่าขนาดกระดาษเป็น <strong>Letter (8.5" × 11")</strong>, ระยะขอบ (Margins) เป็น <strong>None</strong> และติ๊กเอา <em>Headers and footers</em> ออก</span>
-            <span id="statusSummary" class="font-bold whitespace-nowrap text-amber-800"></span>
-        </div>
+  <div class="toolbar">
+    <div class="field">
+      <label for="topic">Topic / Difficulty</label>
+      <select id="topic">
+        <option value="A1">Level A1: Add +1 (Up to 10)</option>
+        <option value="A2">Level A2: Add +2 (Up to 10)</option>
+        <option value="A3">Level A3: Mixed Add (Up to 10)</option>
+        <option value="B1">Level B1: Subtract -1 (From &le; 10)</option>
+        <option value="B2">Level B2: Subtract -2 (From &le; 10)</option>
+        <option value="B3">Level B3: Mixed Subtract (Up to 10)</option>
+        <option value="C1">Level C1: Mixed Add &amp; Subtract (Up to 10)</option>
+        <option value="D1">Level D1: 2-Digit Add (No Regrouping)</option>
+        <option value="D2">Level D2: 2-Digit Add (With Regrouping)</option>
+        <option value="E1">Level E1: 2-Digit Subtract (No Regrouping)</option>
+        <option value="E2">Level E2: 2-Digit Subtract (With Regrouping)</option>
+      </select>
     </div>
 
-    <!-- WORKSHEET PREVIEW CONTAINER -->
-    <main id="worksheetContainer" class="preview-wrapper pb-12">
-        <!-- Pages will be dynamically injected here -->
-    </main>
+    <div class="field">
+      <label for="layout">Layout</label>
+      <select id="layout">
+        <option value="horizontal">Horizontal (2 Columns)</option>
+        <option value="vertical">Vertical (4 Columns)</option>
+      </select>
+    </div>
 
-    <script>
-        /**
-         * Kumon-Style Math Worksheet Generator (Within 10)
-         * Focused on Kindergarten & 1st Grade incremental progression.
-         */
+    <div class="field">
+      <label for="perPage">Problems Per Page</label>
+      <select id="perPage">
+        <option value="10">10 Problems</option>
+        <option value="14">14 Problems</option>
+        <option value="16">16 Problems</option>
+        <option value="20" selected>20 Problems</option>
+      </select>
+    </div>
 
-        // DOM Elements
-        const topicSelect = document.getElementById('topicSelect');
-        const countSelect = document.getElementById('countSelect');
-        const pageCountSelect = document.getElementById('pageCountSelect');
-        const levelInput = document.getElementById('levelInput');
-        const titleInput = document.getElementById('titleInput');
-        const footerInput = document.getElementById('footerInput');
-        const answerKeyToggle = document.getElementById('answerKeyToggle');
-        const btnGenerate = document.getElementById('btnGenerate');
-        const btnPrint = document.getElementById('btnPrint');
-        const worksheetContainer = document.getElementById('worksheetContainer');
-        const statusSummary = document.getElementById('statusSummary');
+    <div class="field">
+      <label for="pages">Number of Pages</label>
+      <input id="pages" type="number" min="1" max="20" value="3" />
+    </div>
 
-        // Preset metadata for automatic Level Badge & Worksheet Title updates
-        const LEVEL_PRESETS = {
-            A1: { badge: 'Level A1', title: 'Addition +1 (Sums up to 10)' },
-            A2: { badge: 'Level A2', title: 'Addition +2 (Sums up to 10)' },
-            A3: { badge: 'Level A3', title: 'Addition +3 (Sums up to 10)' },
-            A4: { badge: 'Level A4', title: 'Addition Within 5' },
-            A5: { badge: 'Level A5', title: 'Addition Within 10' },
-            B1: { badge: 'Level B1', title: 'Subtraction -1 (Within 10)' },
-            B2: { badge: 'Level B2', title: 'Subtraction -2 (Within 10)' },
-            B3: { badge: 'Level B3', title: 'Subtraction Within 5' },
-            B4: { badge: 'Level B4', title: 'Subtraction Within 10' },
-            C1: { badge: 'Level C1', title: 'Mixed Addition & Subtraction Within 10' }
-        };
+    <div class="field">
+      <label for="shopName">Shop / Footer Credit</label>
+      <input id="shopName" type="text" value="Learn @ Home Studio" />
+    </div>
 
-        let generatedPagesData = [];
+    <div class="actions">
+      <button class="btn-primary" id="generateBtn" type="button">Generate New Set</button>
+      <button class="btn-secondary" id="toggleAnsBtn" type="button">Show Answer Key</button>
+      <button class="btn-print" id="printBtn" type="button">Print / Save as PDF</button>
+    </div>
+  </div>
 
-        /**
-         * Utility: Random integer inclusive [min, max]
-         */
-        function randInt(min, max) {
-            return Math.floor(Math.random() * (max - min + 1)) + min;
+  <div class="pages-wrap" id="pagesContainer"></div>
+
+  <script>
+    const topicConfig = {
+      A1: { badge: "Level A1", title: "Addition (+1) Up to 10", inst: "Add 1 to each number. Write your answer in the box." },
+      A2: { badge: "Level A2", title: "Addition (+2) Up to 10", inst: "Add 2 to each number. Write your answer in the box." },
+      A3: { badge: "Level A3", title: "Mixed Addition Up to 10", inst: "Solve each addition problem. Sums are 10 or less." },
+      B1: { badge: "Level B1", title: "Subtraction (-1) Up to 10", inst: "Subtract 1 from each number. No negative answers." },
+      B2: { badge: "Level B2", title: "Subtraction (-2) Up to 10", inst: "Subtract 2 from each number. No negative answers." },
+      B3: { badge: "Level B3", title: "Mixed Subtraction Up to 10", inst: "Solve each subtraction problem from 10 or less." },
+      C1: { badge: "Level C1", title: "Mixed Add & Subtract Up to 10", inst: "Check the + or - sign carefully before solving." },
+      D1: { badge: "Level D1", title: "2-Digit Addition (No Regrouping)", inst: "Add each problem. Ones + ones &le; 9, tens + tens &le; 9." },
+      D2: { badge: "Level D2", title: "2-Digit Addition (With Regrouping)", inst: "Add each problem and carry over when needed." },
+      E1: { badge: "Level E1", title: "2-Digit Subtraction (No Regrouping)", inst: "Subtract each problem without borrowing." },
+      E2: { badge: "Level E2", title: "2-Digit Subtraction (With Regrouping)", inst: "Subtract each problem and borrow when needed." }
+    };
+
+    let showAnswers = false;
+    let currentPagesData = [];
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function createProblem(topic) {
+      let a = 0, b = 0, op = "+", answer = 0;
+
+      if (topic === "A1") {
+        a = randInt(0, 9);
+        b = 1;
+        op = "+";
+        answer = a + b;
+      } else if (topic === "A2") {
+        a = randInt(0, 8);
+        b = 2;
+        op = "+";
+        answer = a + b;
+      } else if (topic === "A3") {
+        const sum = randInt(1, 10);
+        a = randInt(0, sum);
+        b = sum - a;
+        op = "+";
+        answer = sum;
+      } else if (topic === "B1") {
+        a = randInt(1, 10);
+        b = 1;
+        op = "-";
+        answer = a - b;
+      } else if (topic === "B2") {
+        a = randInt(2, 10);
+        b = 2;
+        op = "-";
+        answer = a - b;
+      } else if (topic === "B3") {
+        a = randInt(1, 10);
+        b = randInt(0, a);
+        op = "-";
+        answer = a - b;
+      } else if (topic === "C1") {
+        return createProblem(Math.random() < 0.5 ? "A3" : "B3");
+      } else if (topic === "D1") {
+        const aTens = randInt(1, 8);
+        const bTens = randInt(1, 9 - aTens);
+        const aOnes = randInt(0, 9);
+        const bOnes = randInt(0, 9 - aOnes);
+        a = aTens * 10 + aOnes;
+        b = bTens * 10 + bOnes;
+        op = "+";
+        answer = a + b;
+      } else if (topic === "D2") {
+        const aTens = randInt(1, 7);
+        const bTens = randInt(1, 8 - aTens);
+        const aOnes = randInt(2, 9);
+        const bOnes = randInt(10 - aOnes, 9);
+        a = aTens * 10 + aOnes;
+        b = bTens * 10 + bOnes;
+        op = "+";
+        answer = a + b;
+      } else if (topic === "E1") {
+        const aTens = randInt(2, 9);
+        const bTens = randInt(1, aTens - 1);
+        const aOnes = randInt(1, 9);
+        const bOnes = randInt(0, aOnes);
+        a = aTens * 10 + aOnes;
+        b = bTens * 10 + bOnes;
+        op = "-";
+        answer = a - b;
+      } else if (topic === "E2") {
+        const aTens = randInt(3, 9);
+        const bTens = randInt(1, aTens - 2);
+        const aOnes = randInt(0, 8);
+        const bOnes = randInt(aOnes + 1, 9);
+        a = aTens * 10 + aOnes;
+        b = bTens * 10 + bOnes;
+        op = "-";
+        answer = a - b;
+      }
+
+      return { a, b, op, answer };
+    }
+
+    function generateSet() {
+      const topic = document.getElementById("topic").value;
+      const pageCount = Math.max(1, Math.min(20, parseInt(document.getElementById("pages").value, 10) || 1));
+      const perPage = parseInt(document.getElementById("perPage").value, 10) || 20;
+
+      currentPagesData = [];
+      for (let p = 0; p < pageCount; p++) {
+        const list = [];
+        for (let i = 0; i < perPage; i++) {
+          list.push(createProblem(topic));
         }
+        currentPagesData.push(list);
+      }
+      render();
+    }
 
-        /**
-         * Builds the exact finite pool of valid problems for a given level (Within 10).
-         * Using an exact pool guarantees maximum variety without unwanted duplicates!
-         */
-        function getProblemPool(topic) {
-            const pool = [];
+    function buildPageHtml(pageIndex, problems, isAnswerKey) {
+      const topic = document.getElementById("topic").value;
+      const layout = document.getElementById("layout").value;
+      const shopName = document.getElementById("shopName").value.trim() || "Learn @ Home Studio";
+      const cfg = topicConfig[topic];
+      const badgeText = isAnswerKey ? `${cfg.badge} - ANSWER KEY` : `${cfg.badge} - Page ${pageIndex + 1}`;
+      const compactClass = problems.length >= 16 ? "compact" : "";
 
-            switch (topic) {
-                case 'A1': // Addition +1 (Sums up to 10): 0+1..9+1 and 1+0..1+9
-                    for (let x = 0; x <= 9; x++) {
-                        pool.push({ a: x, b: 1, op: '+', answer: x + 1 });
-                        if (x !== 1) pool.push({ a: 1, b: x, op: '+', answer: 1 + x });
-                    }
-                    break;
-
-                case 'A2': // Addition +2 (Sums up to 10)
-                    for (let x = 0; x <= 8; x++) {
-                        pool.push({ a: x, b: 2, op: '+', answer: x + 2 });
-                        if (x !== 2) pool.push({ a: 2, b: x, op: '+', answer: 2 + x });
-                    }
-                    break;
-
-                case 'A3': // Addition +3 (Sums up to 10)
-                    for (let x = 0; x <= 7; x++) {
-                        pool.push({ a: x, b: 3, op: '+', answer: x + 3 });
-                        if (x !== 3) pool.push({ a: 3, b: x, op: '+', answer: 3 + x });
-                    }
-                    break;
-
-                case 'A4': // Addition Sums up to 5 (excluding trivial 0+0 if desired, keeping 0..5)
-                    for (let a = 0; a <= 5; a++) {
-                        for (let b = 0; b <= 5 - a; b++) {
-                            if (a === 0 && b === 0) continue;
-                            pool.push({ a, b, op: '+', answer: a + b });
-                        }
-                    }
-                    break;
-
-                case 'A5': // Addition Mixed Sums up to 10
-                    for (let a = 1; a <= 9; a++) {
-                        for (let b = 1; b <= 10 - a; b++) {
-                            pool.push({ a, b, op: '+', answer: a + b });
-                        }
-                    }
-                    break;
-
-                case 'B1': // Subtraction -1 (Within 10: 1-1 up to 10-1)
-                    for (let a = 1; a <= 10; a++) {
-                        pool.push({ a, b: 1, op: '−', answer: a - 1 });
-                    }
-                    break;
-
-                case 'B2': // Subtraction -2 (Within 10: 2-2 up to 10-2)
-                    for (let a = 2; a <= 10; a++) {
-                        pool.push({ a, b: 2, op: '−', answer: a - 2 });
-                    }
-                    break;
-
-                case 'B3': // Subtraction Within 5
-                    for (let a = 1; a <= 5; a++) {
-                        for (let b = 1; b <= a; b++) {
-                            pool.push({ a, b, op: '−', answer: a - b });
-                        }
-                    }
-                    break;
-
-                case 'B4': // Subtraction Mixed Within 10
-                    for (let a = 2; a <= 10; a++) {
-                        for (let b = 1; b < a; b++) {
-                            pool.push({ a, b, op: '−', answer: a - b });
-                        }
-                    }
-                    break;
-
-                case 'C1': // Mixed Addition & Subtraction Within 10
-                    for (let a = 1; a <= 9; a++) {
-                        for (let b = 1; b <= 10 - a; b++) {
-                            pool.push({ a, b, op: '+', answer: a + b });
-                        }
-                    }
-                    for (let a = 2; a <= 10; a++) {
-                        for (let b = 1; b < a; b++) {
-                            pool.push({ a, b, op: '−', answer: a - b });
-                        }
-                    }
-                    break;
-            }
-
-            return pool.map(item => ({
-                ...item,
-                signature: `${item.a}${item.op}${item.b}`
-            }));
+      const itemsHtml = problems.map((item, idx) => {
+        if (layout === "vertical") {
+          return `
+            <div class="problem-v">
+              <span class="q-num">${idx + 1}.</span>
+              <div>&nbsp;${item.a}</div>
+              <div>${item.op} ${item.b}</div>
+              <div class="v-line"></div>
+              <div class="v-ans">${isAnswerKey ? item.answer : ""}</div>
+            </div>
+          `;
         }
+        return `
+          <div class="problem-h">
+            <span><span class="q-num">${idx + 1}.</span>${item.a} ${item.op} ${item.b} =</span>
+            <span class="ans-box">${isAnswerKey ? item.answer : ""}</span>
+          </div>
+        `;
+      }).join("");
 
-        /**
-         * Fisher-Yates shuffle helper
-         */
-        function shuffleArray(arr) {
-            const copy = [...arr];
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
-            }
-            return copy;
-        }
+      return `
+        <section class="page">
+          <div>
+            <div class="header-box">
+              <div class="header-top">
+                <strong>${cfg.title}</strong>
+                <span class="level-badge">${badgeText}</span>
+              </div>
+              <div class="meta-row">
+                <span>Name: _______________________</span>
+                <span>Date: ____________</span>
+                <span>Time: ____m ____s</span>
+              </div>
+            </div>
+            <p class="instruction">${isAnswerKey ? "Answer Key — Verify each problem against the matching worksheet." : cfg.inst}</p>
+            <div class="problems-grid ${layout === "vertical" ? "layout-vertical" : ""} ${compactClass}">
+              ${itemsHtml}
+            </div>
+          </div>
+          <div class="footer">
+            <span>Score: _____ / ${problems.length}</span>
+            <span>&copy; ${shopName}</span>
+          </div>
+        </section>
+      `;
+    }
 
-        /**
-         * Generates a page of N problems by drawing from shuffled pools so there are
-         * zero duplicates within a pool cycle, and avoiding immediate back-to-back repeats.
-         */
-        function generatePageProblems(topic, count) {
-            const basePool = getProblemPool(topic);
-            const result = [];
-            let deck = shuffleArray(basePool);
+    function render() {
+      const container = document.getElementById("pagesContainer");
+      const worksheetPages = currentPagesData.map((probs, idx) => buildPageHtml(idx, probs, false));
+      const answerPages = showAnswers
+        ? currentPagesData.map((probs, idx) => buildPageHtml(idx, probs, true))
+        : [];
 
-            while (result.length < count) {
-                if (deck.length === 0) {
-                    deck = shuffleArray(basePool);
-                    // Prevent boundary duplicate if deck just refilled
-                    if (result.length > 0 && deck.length > 1 && deck[0].signature === result[result.length - 1].signature) {
-                        [deck[0], deck[1]] = [deck[1], deck[0]];
-                    }
-                }
-                result.push(deck.pop());
-            }
+      container.innerHTML = worksheetPages.join("") + answerPages.join("");
+    }
 
-            return result;
-        }
+    document.getElementById("generateBtn").addEventListener("click", generateSet);
+    document.getElementById("topic").addEventListener("change", generateSet);
+    document.getElementById("layout").addEventListener("change", render);
+    document.getElementById("perPage").addEventListener("change", generateSet);
+    document.getElementById("pages").addEventListener("change", generateSet);
+    document.getElementById("shopName").addEventListener("input", render);
 
-        /**
-         * Generates fresh dataset for all requested pages
-         */
-        function buildNewDataset() {
-            const topic = topicSelect.value;
-            const questionsPerPage = parseInt(countSelect.value, 10) || 20;
-            const numPages = parseInt(pageCountSelect.value, 10) || 1;
+    document.getElementById("toggleAnsBtn").addEventListener("click", (e) => {
+      showAnswers = !showAnswers;
+      e.target.textContent = showAnswers ? "Hide Answer Key" : "Show Answer Key";
+      render();
+    });
 
-            generatedPagesData = [];
-            for (let p = 1; p <= numPages; p++) {
-                generatedPagesData.push({
-                    pageNumber: p,
-                    problems: generatePageProblems(topic, questionsPerPage)
-                });
-            }
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
 
-            renderWorksheets();
-        }
-
-        /**
-         * Renders the worksheet pages and optional Answer Key pages into the DOM
-         */
-        function renderWorksheets() {
-            const questionsPerPage = parseInt(countSelect.value, 10) || 20;
-            const levelText = levelInput.value.trim() || 'Level A1';
-            const worksheetTitle = titleInput.value.trim() || 'Solve each problem carefully.';
-            const footerText = footerInput.value.trim();
-            const showAnswerKey = answerKeyToggle.checked;
-            const totalPages = generatedPagesData.length;
-
-            // Update status bar
-            const akPagesCount = showAnswerKey ? Math.ceil(totalPages / 4) : 0;
-            statusSummary.textContent = `ใบงาน ${totalPages} หน้า + เฉลย ${akPagesCount} หน้า (${questionsPerPage} ข้อ/หน้า)`;
-
-            let html = '';
-
-            // 1. Render Student Worksheet Pages
-            generatedPagesData.forEach((pageData) => {
-                const qList = pageData.problems;
-                const rowsPerCol = Math.ceil(qList.length / 2);
-
-                html += `
-                <section class="sheet worksheet-font">
-                    <div>
-                        <!-- Kumon Header Box -->
-                        <div class="kumon-header">
-                            <div class="kumon-header-top">
-                                <div class="text-sm font-bold">
-                                    Name: <span class="inline-block border-b border-black w-56 ml-1"></span>
-                                </div>
-                                <div class="text-sm font-bold">
-                                    Date: <span class="inline-block border-b border-black w-32 ml-1"></span>
-                                </div>
-                                <div class="level-badge">
-                                    ${escapeHTML(levelText)} • Page ${pageData.pageNumber}
-                                </div>
-                            </div>
-                            <div class="kumon-header-bottom">
-                                <div>
-                                    Time: <span class="inline-block border-b border-black w-12 mx-1"></span> min
-                                    <span class="inline-block border-b border-black w-12 mx-1"></span> sec
-                                </div>
-                                <div class="text-xs font-extrabold text-gray-800 uppercase tracking-wide">
-                                    ${escapeHTML(worksheetTitle)}
-                                </div>
-                                <div>
-                                    Score: <span class="inline-block border-b border-black w-12 mx-1"></span> / ${qList.length}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="grid-horizontal density-${qList.length}">
-                `;
-
-                // Fill column-major order: Left column 1..rowsPerCol, Right column rowsPerCol+1..qList.length
-                for (let r = 0; r < rowsPerCol; r++) {
-                    const leftIdx = r;
-                    const rightIdx = r + rowsPerCol;
-
-                    if (qList[leftIdx]) {
-                        html += renderHorizontalItem(leftIdx + 1, qList[leftIdx]);
-                    }
-                    if (qList[rightIdx]) {
-                        html += renderHorizontalItem(rightIdx + 1, qList[rightIdx]);
-                    }
-                }
-
-                html += `
-                    </div>
-
-                    <!-- Footer -->
-                    <div class="kumon-footer">
-                        <span>${escapeHTML(footerText)}</span>
-                        <span>${escapeHTML(levelText)} — Sheet ${pageData.pageNumber} of ${totalPages}</span>
-                    </div>
-                </section>
-                `;
-            });
-
-            // 2. Render Compact Answer Key Pages (4 Mini-Grids per US Letter Page)
-            if (showAnswerKey && generatedPagesData.length > 0) {
-                const chunks = [];
-                for (let i = 0; i < generatedPagesData.length; i += 4) {
-                    chunks.push(generatedPagesData.slice(i, i + 4));
-                }
-
-                chunks.forEach((chunk, chunkIdx) => {
-                    html += `
-                    <section class="sheet worksheet-font">
-                        <div>
-                            <div class="ak-page-header">
-                                <div>
-                                    <span class="text-lg font-extrabold tracking-tight uppercase">Answer Key</span>
-                                    <span class="ml-2 text-xs font-bold text-gray-600">(${escapeHTML(levelText)} — ${escapeHTML(worksheetTitle)})</span>
-                                </div>
-                                <div class="level-badge">
-                                    Key Page ${chunkIdx + 1} of ${chunks.length}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="ak-grid-container">
-                    `;
-
-                    chunk.forEach((pageData) => {
-                        const qList = pageData.problems;
-                        const half = Math.ceil(qList.length / 2);
-
-                        html += `
-                            <div class="ak-card">
-                                <div class="ak-card-title">
-                                    <span>${escapeHTML(levelText)} — Page ${pageData.pageNumber}</span>
-                                    <span>(${qList.length} Questions)</span>
-                                </div>
-                                <div class="ak-items">
-                        `;
-
-                        for (let r = 0; r < half; r++) {
-                            const leftP = qList[r];
-                            const rightP = qList[r + half];
-
-                            if (leftP) {
-                                html += `<div><span class="text-gray-500">${r + 1})</span> ${leftP.a} ${leftP.op} ${leftP.b} = <span class="ak-ans-highlight">${leftP.answer}</span></div>`;
-                            }
-                            if (rightP) {
-                                html += `<div><span class="text-gray-500">${r + half + 1})</span> ${rightP.a} ${rightP.op} ${rightP.b} = <span class="ak-ans-highlight">${rightP.answer}</span></div>`;
-                            }
-                        }
-
-                        html += `
-                                </div>
-                            </div>
-                        `;
-                    });
-
-                    html += `
-                        </div>
-
-                        <div class="kumon-footer">
-                            <span>${escapeHTML(footerText)}</span>
-                            <span>ANSWER KEY — ${escapeHTML(levelText)}</span>
-                        </div>
-                    </section>
-                    `;
-                });
-            }
-
-            worksheetContainer.innerHTML = html;
-        }
-
-        /**
-         * Helper: Render Horizontal Problem HTML
-         */
-        function renderHorizontalItem(num, prob) {
-            return `
-                <div class="q-horiz">
-                    <span class="q-num">(${num})</span>
-                    <span class="q-expr">
-                        <span>${prob.a}</span>
-                        <span>${prob.op}</span>
-                        <span>${prob.b}</span>
-                        <span>=</span>
-                    </span>
-                    <span class="ans-box"></span>
-                </div>
-            `;
-        }
-
-        /**
-         * Helper: Prevent XSS on user text inputs
-         */
-        function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                "'": '&#39;',
-                '"': '&quot;'
-            }[tag]));
-        }
-
-        // Event Listeners
-        topicSelect.addEventListener('change', () => {
-            const preset = LEVEL_PRESETS[topicSelect.value];
-            if (preset) {
-                levelInput.value = preset.badge;
-                titleInput.value = preset.title;
-            }
-            buildNewDataset();
-        });
-
-        btnGenerate.addEventListener('click', buildNewDataset);
-        countSelect.addEventListener('change', buildNewDataset);
-        pageCountSelect.addEventListener('change', buildNewDataset);
-
-        // Live re-render without changing numbers when labels or Answer Key toggle change
-        levelInput.addEventListener('input', renderWorksheets);
-        titleInput.addEventListener('input', renderWorksheets);
-        footerInput.addEventListener('input', renderWorksheets);
-        answerKeyToggle.addEventListener('change', renderWorksheets);
-
-        // Print / Save PDF
-        btnPrint.addEventListener('click', () => {
-            window.print();
-        });
-
-        // Initialize on load
-        window.addEventListener('DOMContentLoaded', buildNewDataset);
-    </script>
+    generateSet();
+  </script>
 </body>
 </html>
