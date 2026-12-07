@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step-by-Step Math Worksheet Generator</title>
+  <style>
+    :root {
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --bg: #f1f5f9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .toolbar {
+      max-width: 1120px;
+      margin: 20px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .field select,
+    .field input {
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      grid-column: 1 / -1;
+      padding-top: 6px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-print {
+      background: #1d4ed8;
+      color: #fff;
+    }
+
+    .pages-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding-bottom: 40px;
+    }
+
+    /* US Letter: 8.5in x 11in */
+    .page {
+      width: 8.5in;
+      min-height: 11in;
+      background: #ffffff;
+      padding: 0.5in 0.55in;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+    }
+
+    .header-box {
+      border: 2px solid #334155;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .level-badge {
+      background: #1e293b;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: #334155;
+    }
+
+    .instruction {
+      font-size: 13px;
+      color: #475569;
+      margin: 0 0 12px 0;
+      font-weight: 600;
+    }
+
+    .problems-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 28px;
+      flex: 1;
+      align-content: start;
+    }
+
+    .problems-grid.layout-vertical {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px 16px;
+    }
+
+    .problem-h {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px dashed #cbd5e1;
+      padding: 8px 4px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .problems-grid.compact .problem-h {
+      padding: 5px 4px;
+      font-size: 18px;
+    }
+
+    .q-num {
+      font-size: 12px;
+      color: var(--muted);
+      width: 24px;
+      display: inline-block;
+    }
+
+    .ans-box {
+      display: inline-block;
+      width: 48px;
+      height: 32px;
+      border: 1.5px solid #475569;
+      border-radius: 4px;
+      text-align: center;
+      line-height: 30px;
+      font-size: 17px;
+      color: #dc2626;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .ans-box:empty {
+      color: transparent;
+    }
+
+    .problem-v {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: right;
+      font-size: 20px;
+      font-weight: 600;
+      position: relative;
+    }
+
+    .problem-v .q-num {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      text-align: left;
+    }
+
+    .v-line {
+      border-bottom: 2px solid #1e293b;
+      margin: 4px 0 6px 0;
+    }
+
+    .v-ans {
+      min-height: 26px;
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    .footer {
+      border-top: 1px solid #cbd5e1;
+      padding-top: 8px;
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+      .toolbar {
+        display: none;
+      }
+      .pages-wrap {
+        gap: 0;
+        padding-bottom: 0;
+      }
+      .page {
+        box-shadow: none;
+        margin: 0;
+        width: 8.5in;
+        min-height: 11in;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="field">
+      <label for="topic">Topic / Difficulty</label>
+      <select id="topic">
+        <option value="A1">Level A1: Add +1 (Up to 10)</option>
+        <option value="A2">Level A2: Add +2 (Up to 10)</option>
+        <option value="A3">Level A3: Mixed Add (Up to 10)</option>
+        <option value="B1">Level B1: Subtract -1 (From &le; 10)</option>
+        <option value="B2">Level B2: Subtract -2 (From &le; 10)</option>
+        <option value="B3">Level B3: Mixed Subtract (Up to 10)</option>
+        <option value="C1">Level C1: Mixed Add &amp; Subtract (Up to 10)</option>
+        <option value="D1">Level D1: 2-Digit Add (No Regrouping)</option>
+        <option value="D2">Level D2: 2-Digit Add (With Regrouping)</option>
+        <option value="E1">Level E1: 2-Digit Subtract (No Regrouping)</option>
+        <option value="E2">Level E2: 2-Digit Subtract (With Regrouping)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="layout">Layout</label>
+      <select id="layout">
+        <option value="horizontal">Horizontal (2 Columns)</option>
+        <option value="vertical">Vertical (4 Columns)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="perPage">Problems Per Page</label>
+      <select id="perPage">
+        <option value="10">10 Problems</option>
+        <option value="14">14 Problems</option>
+        <option value="16">16 Problems</option>
+        <option value="20" selected>20 Problems</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="pages">Number of Pages</label>
+      <input id="pages" type="number" min="1" max="20" value="3" />
+    </div>
+
+    <div class="field">
+      <label for="shopName">Shop / Footer Credit</label>
+      <input id="shopName" type="text" value="Learn @ Home Studio" />
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" id="generateBtn" type="button">Generate New Set</button>
+      <button class="btn-secondary" id="toggleAnsBtn" type="button">Show Answer Key</button>
+      <button class="btn-print" id="printBtn" type="button">Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <div class="pages-wrap" id="pagesContainer"></div>
+
+  <script>
+    const topicConfig = {
+      A1: { badge: "Level A1", title: "Addition (+1) Up to 10", inst: "Add 1 to each number. Write your answer in the box." },
+      A2: { badge: "Level A2", title: "Addition (+2) Up to 10", inst: "Add 2 to each number. Write your answer in the box." },
+      A3: { badge: "Level A3", title: "Mixed Addition Up to 10", inst: "Solve each addition problem. Sums are 10 or less." },
+      B1: { badge: "Level B1", title: "Subtraction (-1) Up to 10", inst: "Subtract 1 from each number. No negative answers." },
+      B2: { badge: "Level B2", title: "Subtraction (-2) Up to 10", inst: "Subtract 2 from each number. No negative answers." },
+      B3: { badge: "Level B3", title: "Mixed Subtraction Up to 10", inst: "Solve each subtraction problem from 10 or less." },
+      C1: { badge: "Level C1", title: "Mixed Add & Subtract Up to 10", inst: "Check the + or - sign carefully before solving." },
+      D1: { badge: "Level D1", title: "2-Digit Addition (No Regrouping)", inst: "Add each problem. Ones + ones &le; 9, tens + tens &le; 9." },
+      D2: { badge: "Level D2", title: "2-Digit Addition (With Regrouping)", inst: "Add each problem and carry over when needed." },
+      E1: { badge: "Level E1", title: "2-Digit Subtraction (No Regrouping)", inst: "Subtract each problem without borrowing." },
+      E2: { badge: "Level E2", title: "2-Digit Subtraction (With Regrouping)", inst: "Subtract each problem and borrow when needed." }
+    };
+
+    let showAnswers = false;
+    let currentPagesData = [];
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function createProblem(topic) {
+      let a = 0, b = 0, op = "+", answer = 0;
+
+      if (topic === "A1") {
+        a = randInt(0, 9);
+        b = 1;
+        op = "+";
+        answer = a + b;
+      } else if (topic === "A2") {
+        a = randInt(0, 8);
+        b = 2;
+        op = "+";
+        answer = a + b;
+      } else if (topic === "A3") {
+        const sum = randInt(1, 10);
+        a = randInt(0, sum);
+        b = sum - a;
+        op = "+";
+        answer = sum;
+      } else if (topic === "B1") {
+        a = randInt(1, 10);
+        b = 1;
+        op = "-";
+        answer = a - b;
+      } else if (topic === "B2") {
+        a = randInt(2, 10);
+        b = 2;
+        op = "-";
+        answer = a - b;
+      } else if (topic === "B3") {
+        a = randInt(1, 10);
+        b = randInt(0, a);
+        op = "-";
+        answer = a - b;
+      } else if (topic === "C1") {
+        return createProblem(Math.random() < 0.5 ? "A3" : "B3");
+      } else if (topic === "D1") {
+        const aTens = randInt(1, 8);
+        const bTens = randInt(1, 9 - aTens);
+        const aOnes = randInt(0, 9);
+        const bOnes = randInt(0, 9 - aOnes);
+        a = aTens * 10 + aOnes;
+        b = bTens * 10 + bOnes;
+        op = "+";
+        answer = a + b;
+      } else if (topic === "D2") {
+        const aTens = randInt(1, 7);
+        const bTens = randInt(1, 8 - aTens);
+        const aOnes = randInt(2, 9);
+        const bOnes = randInt(10 - aOnes, 9);
+        a = aTens * 10 + aOnes;
+        b = bTens * 10 + bOnes;
+        op = "+";
+        answer = a + b;
+      } else if (topic === "E1") {
+        const aTens = randInt(2, 9);
+        const bTens = randInt(1, aTens - 1);
+        const aOnes = randInt(1, 9);
+        const bOnes = randInt(0, aOnes);
+        a = aTens * 10 + aOnes;
+        b = bTens * 10 + bOnes;
+        op = "-";
+        answer = a - b;
+      } else if (topic === "E2") {
+        const aTens = randInt(3, 9);
+        const bTens = randInt(1, aTens - 2);
+        const aOnes = randInt(0, 8);
+        const bOnes = randInt(aOnes + 1, 9);
+        a = aTens * 10 + aOnes;
+        b = bTens * 10 + bOnes;
+        op = "-";
+        answer = a - b;
+      }
+
+      return { a, b, op, answer };
+    }
+
+    function generateSet() {
+      const topic = document.getElementById("topic").value;
+      const pageCount = Math.max(1, Math.min(20, parseInt(document.getElementById("pages").value, 10) || 1));
+      const perPage = parseInt(document.getElementById("perPage").value, 10) || 20;
+
+      currentPagesData = [];
+      for (let p = 0; p < pageCount; p++) {
+        const list = [];
+        for (let i = 0; i < perPage; i++) {
+          list.push(createProblem(topic));
+        }
+        currentPagesData.push(list);
+      }
+      render();
+    }
+
+    function buildPageHtml(pageIndex, problems, isAnswerKey) {
+      const topic = document.getElementById("topic").value;
+      const layout = document.getElementById("layout").value;
+      const shopName = document.getElementById("shopName").value.trim() || "Learn @ Home Studio";
+      const cfg = topicConfig[topic];
+      const badgeText = isAnswerKey ? `${cfg.badge} - ANSWER KEY` : `${cfg.badge} - Page ${pageIndex + 1}`;
+      const compactClass = problems.length >= 16 ? "compact" : "";
+
+      const itemsHtml = problems.map((item, idx) => {
+        if (layout === "vertical") {
+          return `
+            <div class="problem-v">
+              <span class="q-num">${idx + 1}.</span>
+              <div>&nbsp;${item.a}</div>
+              <div>${item.op} ${item.b}</div>
+              <div class="v-line"></div>
+              <div class="v-ans">${isAnswerKey ? item.answer : ""}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="problem-h">
+            <span><span class="q-num">${idx + 1}.</span>${item.a} ${item.op} ${item.b} =</span>
+            <span class="ans-box">${isAnswerKey ? item.answer : ""}</span>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <section class="page">
+          <div>
+            <div class="header-box">
+              <div class="header-top">
+                <strong>${cfg.title}</strong>
+                <span class="level-badge">${badgeText}</span>
+              </div>
+              <div class="meta-row">
+                <span>Name: _______________________</span>
+                <span>Date: ____________</span>
+                <span>Time: ____m ____s</span>
+              </div>
+            </div>
+            <p class="instruction">${isAnswerKey ? "Answer Key — Verify each problem against the matching worksheet." : cfg.inst}</p>
+            <div class="problems-grid ${layout === "vertical" ? "layout-vertical" : ""} ${compactClass}">
+              ${itemsHtml}
+            </div>
+          </div>
+          <div class="footer">
+            <span>Score: _____ / ${problems.length}</span>
+            <span>&copy; ${shopName}</span>
+          </div>
+        </section>
+      `;
+    }
+
+    function render() {
+      const container = document.getElementById("pagesContainer");
+      const worksheetPages = currentPagesData.map((probs, idx) => buildPageHtml(idx, probs, false));
+      const answerPages = showAnswers
+        ? currentPagesData.map((probs, idx) => buildPageHtml(idx, probs, true))
+        : [];
+
+      container.innerHTML = worksheetPages.join("") + answerPages.join("");
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", generateSet);
+    document.getElementById("topic").addEventListener("change", generateSet);
+    document.getElementById("layout").addEventListener("change", render);
+    document.getElementById("perPage").addEventListener("change", generateSet);
+    document.getElementById("pages").addEventListener("change", generateSet);
+    document.getElementById("shopName").addEventListener("input", render);
+
+    document.getElementById("toggleAnsBtn").addEventListener("click", (e) => {
+      showAnswers = !showAnswers;
+      e.target.textContent = showAnswers ? "Hide Answer Key" : "Show Answer Key";
+      render();
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    generateSet();
+  </script>
+</body>
+</html>
